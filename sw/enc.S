@@ -9,3 +9,4 @@ target:
 far:
     addi x0, x0, 0
     lui x10, 0xDEADB
+li x5, 0x12345FFF
