@@ -1,1 +1,19 @@
-Target part: xc7a35tcpg236-1
+# RV32I Core — Project Notes
+
+## Setup
+- Target part: xc7a35tcpg236-1
+- Verilator 5.020, riscv64-unknown-elf-gcc 13.2.0
+- Vivado version: (fill in at Milestone 7)
+
+## Milestone Log
+- M1 — ISA review: complete. See [isa-notes.md](isa-notes.md)
+- M2 — Single-cycle datapath and control table: complete. See [datapath.md](datapath.md)
+
+## Key Design Decisions
+- FENCE = NOP; ECALL/EBREAK halt the simulation; unknown opcodes raise Illegal and stop with an error
+- Test pass/fail convention: x3 (gp) = 1 on pass, checked when the core halts
+- Dedicated branch comparator (eq, lt, ltu) instead of reusing the ALU — see datapath.md
+- lui/auipc routed through the ALU via an ALUSrcA mux (rs1 / PC / 0) — see datapath.md
+
+## Measured Results
+(fill in at Milestones 6, 7, 13, 14)

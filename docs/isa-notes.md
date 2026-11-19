@@ -34,6 +34,26 @@ Notes:
 | fence | I | 0001111 | 000 | — | NOP in this core (fence.tso and pause are special fence encodings) |
 | ecall / ebreak | I | 1110011 | 000 | — | imm = 0 (ecall) / 1 (ebreak). Halts simulation in this core |
 
+
+## Assembly Reference
+
+If an instruction writes a register, rd is always the first operand. Stores and branches don't write a register, so their first operand is a source.
+
+| Group | How you write it | What it does | Writes a register? |
+|---|---|---|---|
+| R-type ALU | `add rd, rs1, rs2` | rd = rs1 + rs2 | yes |
+| I-type ALU | `addi rd, rs1, imm` | rd = rs1 + imm | yes |
+| Load | `lw rd, imm(rs1)` | rd = Memory[rs1 + imm] | yes |
+| Store | `sw rs2, imm(rs1)` | Memory[rs1 + imm] = rs2 | no |
+| Branch | `beq rs1, rs2, label` | if rs1 == rs2: PC = PC + offset | no |
+| jal | `jal rd, label` | rd = PC + 4; PC = PC + offset | yes |
+| jalr | `jalr rd, imm(rs1)` | rd = PC + 4; PC = rs1 + imm (bit 0 cleared) | yes |
+| lui | `lui rd, imm` | rd = imm << 12 | yes |
+| auipc | `auipc rd, imm` | rd = PC + (imm << 12) | yes |
+
+Note: jalr is written like a load, but rs1 + imm is where to jump, not a memory address to read.
+
+
 ## Hand Encodings
 
 ### add x3, x1, x2 (worked example)
