@@ -188,3 +188,25 @@ A new mux in front of ALU input A selects rs1, PC, or 0 (select line: ALUSrcA). 
 - ALUControl decodes funct3 only for R-type and I-type ALU. Every other row that uses the ALU forces add, because funct3 means something else there (access width, comparison type) or doesn't exist (lui/auipc).
 
 **Edge case for Milestone 4:** opcode 1110011 is also used by CSR instructions (csrrw, etc.), which aren't in RV32I. Halt should be 1 only when funct3 = 000 and imm = 0 (ecall) or 1 (ebreak); any other instruction with that opcode should set Illegal = 1.
+
+
+## ALUControl Table
+
+| Operation | bit 30 | funct3 | ALUControl [3:0] |
+|---|---|---|---|
+| ADD | 0 | 000 | 0000 |
+| SUB | 1 | 000 | 1000 |
+| SLL | 0 | 001 | 0001 |
+| SLT | 0 | 010 | 0010 |
+| SLTU | 0 | 011 | 0011 |
+| XOR | 0 | 100 | 0100 |
+| SRL | 0 | 101 | 0101 |
+| SRA | 1 | 101 | 1101 |
+| OR | 0 | 110 | 0110 |
+| AND | 0 | 111 | 0111 |
+
+**Encoding:** ALUControl = {instr[30], funct3}, in the same order the bits appear in the instruction.
+- R-type: ALUControl = {instr[30], funct3} directly.
+- I-type ALU: bit 30 is used only for shifts (funct3 = 101); otherwise forced to 0.
+- Loads, stores, jalr, lui, auipc: forced to ADD (0000).
+- Unused codes: 1001–1100, 1110, 1111.

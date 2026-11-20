@@ -14,6 +14,8 @@
 - Test pass/fail convention: x3 (gp) = 1 on pass, checked when the core halts
 - Dedicated branch comparator (eq, lt, ltu) instead of reusing the ALU — see datapath.md
 - lui/auipc routed through the ALU via an ALUSrcA mux (rs1 / PC / 0) — see datapath.md
+- ALUControl will be decided by {instr[30], instr[14:12]}
+- 6 of 16 ALUControl codes are unused. Need to decide what they output. Maybe 0's?
 
 ## Measured Results
 (fill in at Milestones 6, 7, 13, 14)
