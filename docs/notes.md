@@ -8,6 +8,8 @@
 ## Milestone Log
 - M1 — ISA review: complete. See [isa-notes.md](isa-notes.md)
 - M2 — Single-cycle datapath and control table: complete. See [datapath.md](datapath.md)
+- M3 — ALU SystemVerilog with testbench: complete. See [alu.sv](alu.sv) and [alu_tb.sv](alu_tb.sv)
+- M3 - Register File SystemVerilog with testbench: complete. See [regfile.sv](regfile.sv) and [regfile_tb.sv](regfile_tb.sv)
 
 ## Key Design Decisions
 - FENCE = NOP; ECALL/EBREAK halt the simulation; unknown opcodes raise Illegal and stop with an error
@@ -15,7 +17,8 @@
 - Dedicated branch comparator (eq, lt, ltu) instead of reusing the ALU — see datapath.md
 - lui/auipc routed through the ALU via an ALUSrcA mux (rs1 / PC / 0) — see datapath.md
 - ALUControl will be decided by {instr[30], instr[14:12]}
-- 6 of 16 ALUControl codes are unused. Need to decide what they output. Maybe 0's?
+- 6 of 16 ALUControl codes are unused. Output 0 when chosen.
+- In single cycle, reads are immediate (combinational) and writes happen at clock edges. This changes in a pipeline. (nop?)
 
 ## Measured Results
 (fill in at Milestones 6, 7, 13, 14)

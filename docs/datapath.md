@@ -210,3 +210,12 @@ A new mux in front of ALU input A selects rs1, PC, or 0 (select line: ALUSrcA). 
 - I-type ALU: bit 30 is used only for shifts (funct3 = 101); otherwise forced to 0.
 - Loads, stores, jalr, lui, auipc: forced to ADD (0000).
 - Unused codes: 1001–1100, 1110, 1111.
+
+
+## Register File: x0 Design Decision
+
+**Read-side zero:** each read port outputs 0 when its address is 0, regardless of storage. No physical x0 register is needed (or synthesis removes it).
+
+*Why:* x0 is an architectural register (the ISA promises it always reads 0), not necessarily a physical one. A read-side check keeps that promise with two small comparators, instead of 32 flip-flops plus startup/reset logic to guarantee they hold 0. It also stays correct even if storage starts with random values, which matters in a real chip (ASIC), where registers power up undefined.
+
+*Tradeoff vs. blocking writes to x0:* write-blocking needs only one comparator but requires x0's storage to be initialized to 0 at startup.

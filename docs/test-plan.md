@@ -55,3 +55,17 @@
 | OR | 0x80000000 | 0xFFFFFFFF | 0xFFFFFFFF | high bit |
 | AND | 0x80000000 | 0xFFFFFFFF | 0x80000000 | high bit |
 | unused (1111) | 0x12345678 | 0x9ABCDEF0 | 0x00000000 | unused ALUControl code: should output 0 |
+
+
+## Register File (rtl/common/regfile.sv)
+
+Setup: write xN = 0x1000_0000 + N for N = 0..31, then read all back. Steps run in order; each starts from the state left by the previous steps.
+
+| Step | Write (RegWrite, rd, data) | Read (rs1, rs2) | When checked | Expected rd1 | Expected rd2 | Why |
+|---|---|---|---|---|---|---|
+| Setup | 1, xN, 0x1000_0000+N | xN, xN | after edge | 0x1000_0000 + N (0 for x0) | same as rd1 | every register stores and reads back; distinct values catch address aliasing; x0 always 0 |
+| 1a | 1, x5, 0xDEAD_BEEF | x5, x1 | before edge | 0x1000_0005 | 0x1000_0001 | read during write: sees old value |
+| 1b | (same) | x5, x1 | after edge | 0xDEAD_BEEF | 0x1000_0001 | new value visible after the edge |
+| 2 | 0, x3, 0xBAD0_0003 | x0, x3 | after edge | 0x0000_0000 | 0x1000_0003 | RegWrite = 0: x3 unchanged; x0 reads 0 |
+| 3 | 1, x4, 0x4444_4444 | x4, x4 | after edge | 0x4444_4444 | 0x4444_4444 | same register on both ports |
+| 4 | 1, x0, 0xFFFF_FFFF | x0, x7 | after edge | 0x0000_0000 | 0x1000_0007 | write to x0 is ignored |
