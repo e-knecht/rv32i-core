@@ -69,3 +69,24 @@ Setup: write xN = 0x1000_0000 + N for N = 0..31, then read all back. Steps run i
 | 2 | 0, x3, 0xBAD0_0003 | x0, x3 | after edge | 0x0000_0000 | 0x1000_0003 | RegWrite = 0: x3 unchanged; x0 reads 0 |
 | 3 | 1, x4, 0x4444_4444 | x4, x4 | after edge | 0x4444_4444 | 0x4444_4444 | same register on both ports |
 | 4 | 1, x0, 0xFFFF_FFFF | x0, x7 | after edge | 0x0000_0000 | 0x1000_0007 | write to x0 is ignored |
+
+
+## Immediate Generator (rtl/common/imm_gen.sv)
+
+| Instruction | Encoding | ImmSel | Expected imm | Why |
+|---|---|---|---|---|
+| addi x5, x0, -1 | 0xFFF00293 | I | 0xFFFFFFFF | negative I-type: sign-extends |
+| addi x5, x0, 2047 | 0x7FF00293 | I | 0x000007FF | largest positive I-type immediate |
+| sw x6, 8(x2) | 0x00612423 | S | 0x00000008 | split immediate reassembled |
+| sw x6, -8(x2) | 0xFE612C23 | S | 0xFFFFFFF8 | negative S-type: sign-extends |
+| beq x1, x2, -16 | 0xFE2088E3 | B | 0xFFFFFFF0 | negative B-type, bit 0 = 0 |
+| beq x1, x2, +16 | 0x00208863 | B | 0x00000010 | positive B-type, bit 0 = 0 |
+| beq x1, x2, +2048 | 0x002080E3 | B | 0x00000800 | imm[11] = 1 but sign = 0: catches mixing up instr bits 7 and 31 |
+| jal x1, 2048 | 0x001000EF | J | 0x00000800 | imm[11] lives at instr bit 20 |
+| jal x1, -2048 | 0x801FF0EF | J | 0xFFFFF800 | negative J-type: sign-extends |
+| lui x10, 0xDEADB | 0xDEADB537 | U | 0xDEADB000 | bit 31 = 1: no sign extension, low 12 = 0 |
+| lui x10, 0x12345 | 0x12345537 | U | 0x12345000 | bit 31 = 0, low 12 = 0 |
+
+Encodings verified with the assembler (sw/imm_tests.S, plus the Milestone 1 encodings).
+
+**Coverage gap found by fault injection:** swapping instr[7] and instr[31] in the B-type line originally caused 0 failures, because in both B test cases those two bits happened to be equal. Added beq +2048 (imm[11] = 1, sign = 0) so the two bits differ; the swap now fails 1 test.

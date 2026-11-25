@@ -5,7 +5,7 @@ module alu (
     output logic [31:0] result
 );
 
-    import alu_pkg::*;
+    import rv32i_pkg::*;
 
 
     always_comb begin

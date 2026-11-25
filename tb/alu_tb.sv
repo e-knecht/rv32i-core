@@ -4,7 +4,7 @@ module alu_tb;
     logic [31:0] a, b, result;
     logic [3:0] alu_control;
 
-    import alu_pkg::*;
+    import rv32i_pkg::*;
 
 
     int tests = 0;
