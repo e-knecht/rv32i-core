@@ -10,6 +10,7 @@
 - M2 — Single-cycle datapath and control table: complete. See [datapath.md](datapath.md)
 - M3 — ALU SystemVerilog with testbench: complete. See [alu.sv](alu.sv) and [alu_tb.sv](alu_tb.sv)
 - M3 - Register File SystemVerilog with testbench: complete. See [regfile.sv](regfile.sv) and [regfile_tb.sv](regfile_tb.sv)
+- M4 - Immediate Generator SystemVerilog with testbench: compelte. See [imm_gen.sv](imm_gen.sv) and [imm_gen_tb.sv](imm_gen_tb.sv)
 
 ## Key Design Decisions
 - FENCE = NOP; ECALL/EBREAK halt the simulation; unknown opcodes raise Illegal and stop with an error
@@ -19,6 +20,7 @@
 - ALUControl will be decided by {instr[30], instr[14:12]}
 - 6 of 16 ALUControl codes are unused. Output 0 when chosen.
 - In single cycle, reads are immediate (combinational) and writes happen at clock edges. This changes in a pipeline. (nop?)
+- x0 does a read check, not write check. Allows for less complexity (no startup set value) and no physical x0 register, just a comparator
 
 ## Measured Results
 (fill in at Milestones 6, 7, 13, 14)

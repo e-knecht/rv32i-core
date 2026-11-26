@@ -21,6 +21,9 @@ package rv32i_pkg;
     localparam logic [2:0] IMM_U = 3'b011;
     localparam logic [2:0] IMM_J = 3'b100;
 
+    // Control Unit
+
+
 
     /* verilator lint_on UNUSEDPARAM */
 endpackage

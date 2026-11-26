@@ -168,24 +168,44 @@ A new mux in front of ALU input A selects rs1, PC, or 0 (select line: ALUSrcA). 
 
 ## Control Table
 
-| Instruction group | Opcode | ImmSel | ALUSrcA | ALUSrcB | ALUControl | MemWrite | ResultSrc | RegWrite | Branch | Jal | Jalr | Halt | Illegal |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R-type | 0110011 | X | 00 | 0 | funct | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 |
-| I-type ALU | 0010011 | I | 00 | 1 | funct (bit 30 only for shifts) | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 |
-| Loads | 0000011 | I | 00 | 1 | add | 0 | 01 | 1 | 0 | 0 | 0 | 0 | 0 |
-| Stores | 0100011 | S | 00 | 1 | add | 1 | XX | 0 | 0 | 0 | 0 | 0 | 0 |
-| Branches | 1100011 | B | XX | X | X | 0 | XX | 0 | 1 | 0 | 0 | 0 | 0 |
-| jal | 1101111 | J | XX | X | X | 0 | 10 | 1 | 0 | 1 | 0 | 0 | 0 |
-| jalr | 1100111 | I | 00 | 1 | add | 0 | 10 | 1 | 0 | 0 | 1 | 0 | 0 |
-| lui | 0110111 | U | 10 | 1 | add | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 |
-| auipc | 0010111 | U | 01 | 1 | add | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 |
-| fence | 0001111 | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 0 | 0 |
-| ecall / ebreak | 1110011 | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 1 | 0 |
-| any other opcode | — | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 0 | 1 |
+| Instruction group | Opcode | ImmSel | ALUSrcA | ALUSrcB | ALUControl | MemWrite | ResultSrc | RegWrite | Branch | Jal | Jalr | Halt | Illegal | MemUnsigned | MemSize |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R-type | 0110011 | X | 00 | 0 | funct | 0 | 00 | 1 | 0 | 0 | 0 | 0 | see below | X | XX |
+| I-type ALU | 0010011 | I | 00 | 1 | funct (bit 30 only for shifts) | 0 | 00 | 1 | 0 | 0 | 0 | 0 | see below | X | XX |
+| Loads | 0000011 | I | 00 | 1 | add | 0 | 01 | 1 | 0 | 0 | 0 | 0 | see below | funct3[2] | funct3[1:0] |
+| Stores | 0100011 | S | 00 | 1 | add | 1 | XX | 0 | 0 | 0 | 0 | 0 | see below | X | funct3[1:0] |
+| Branches | 1100011 | B | XX | X | X | 0 | XX | 0 | 1 | 0 | 0 | 0 | see below | X | XX |
+| jal | 1101111 | J | XX | X | X | 0 | 10 | 1 | 0 | 1 | 0 | 0 | 0 | X | XX |
+| jalr | 1100111 | I | 00 | 1 | add | 0 | 10 | 1 | 0 | 0 | 1 | 0 | see below | X | XX |
+| lui | 0110111 | U | 10 | 1 | add | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 | X | XX |
+| auipc | 0010111 | U | 01 | 1 | add | 0 | 00 | 1 | 0 | 0 | 0 | 0 | 0 | X | XX |
+| fence | 0001111 | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 0 | see below | X | XX |
+| ecall / ebreak | 1110011 | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 1 if valid | see below | X | XX |
+| any other opcode | — | X | XX | X | X | 0 | XX | 0 | 0 | 0 | 0 | 0 | 1 | X | XX |
+
+
+### Illegal conditions
+
+**Rule:** when Illegal = 1, MemWrite, RegWrite, Branch, Jal, Jalr, and Halt are all forced to 0.
+- **R-type** (valid only if):
+  - funct3 = 000 or 101: funct7 ∈ {0000000, 0100000}
+  - any other funct3: funct7 = 0000000
+- **I-type ALU:** (valid ony if):
+  - funct3 = 001: funct7 = 0000000 (logic shift)
+  - funct3 = 101: funct7 ∈ {0000000, 0100000} (arithmetic shift)
+  - any other funct3: always valid (bits 31–25 are part of the immediate)
+- **Loads:** funct3 ∈ {011, 110, 111}
+- **Stores:** funct3 ∈ {011, 100, 101, 110, 111}
+- **Branches:** funct3 ∈ {010, 011}
+- **jalr:** funct3 ≠ 000
+- **fence:** funct3 ≠ 000
+- **ecall / ebreak:** funct3 ≠ 000, or funct12 ∉ {0, 1}
+
 
 **Rules behind the table:**
 - Signals that write state (MemWrite, RegWrite) or change control flow (Branch, Jal, Jalr) are never X. Only mux selects can be X, and only when nothing uses their output.
 - ALUControl decodes funct3 only for R-type and I-type ALU. Every other row that uses the ALU forces add, because funct3 means something else there (access width, comparison type) or doesn't exist (lui/auipc).
+
 
 **Edge case for Milestone 4:** opcode 1110011 is also used by CSR instructions (csrrw, etc.), which aren't in RV32I. Halt should be 1 only when funct3 = 000 and imm = 0 (ecall) or 1 (ebreak); any other instruction with that opcode should set Illegal = 1.
 
