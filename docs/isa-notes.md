@@ -80,7 +80,7 @@ Note: jalr is written like a load, but rs1 + imm is where to jump, not a memory 
 ## Written Questions
 
 `imm[11] is split in B-type instructions. Why?`
-`Answered below. It allows for smaller and less MUXes in the immediate generator by keeping the maximum number of immediate bits to be placed in the same position in the instruction accross many formats. It also allows for the sign bit to be at bit 31 in every instruction which allows for sign-extending to be done before knowing the instructions format.`
+`It allows for smaller and less MUXes in the immediate generator by keeping the maximum number of immediate bits to be placed in the same position in the instruction accross many formats. It also allows for the sign bit to be at bit 31 in every instruction which allows for sign-extending to be done before knowing the instructions format.`
 
 ## Written Answers
 

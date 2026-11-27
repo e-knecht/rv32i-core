@@ -22,7 +22,17 @@ package rv32i_pkg;
     localparam logic [2:0] IMM_J = 3'b100;
 
     // Control Unit
-
+    localparam logic [6:0] OP_R = 7'b0110011;
+    localparam logic [6:0] OP_I = 7'b0010011;
+    localparam logic [6:0] OP_LOAD = 7'b0000011;
+    localparam logic [6:0] OP_STORE = 7'b0100011;
+    localparam logic [6:0] OP_BRANCH = 7'b1100011;
+    localparam logic [6:0] OP_JAL = 7'b1101111;
+    localparam logic [6:0] OP_JALR = 7'b1100111;
+    localparam logic [6:0] OP_LUI = 7'b0110111;
+    localparam logic [6:0] OP_AUIPC = 7'b0010111;
+    localparam logic [6:0] OP_FENCE = 7'b0001111;
+    localparam logic [6:0] OP_ECALL_EBREAK = 7'b1110011;
 
 
     /* verilator lint_on UNUSEDPARAM */
