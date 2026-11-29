@@ -34,6 +34,10 @@ package rv32i_pkg;
     localparam logic [6:0] OP_FENCE = 7'b0001111;
     localparam logic [6:0] OP_ECALL_EBREAK = 7'b1110011;
 
+    // Load Store Unit
+    localparam logic [1:0]  BYTE = 2'b00;
+    localparam logic [1:0]  HALF_WORD = 2'b01;
+    localparam logic [1:0]  WORD = 2'b10;
 
     /* verilator lint_on UNUSEDPARAM */
 endpackage

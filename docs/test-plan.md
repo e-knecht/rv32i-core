@@ -90,3 +90,39 @@ Setup: write xN = 0x1000_0000 + N for N = 0..31, then read all back. Steps run i
 Encodings verified with the assembler (sw/imm_tests.S, plus the Milestone 1 encodings).
 
 **Coverage gap found by fault injection:** swapping instr[7] and instr[31] in the B-type line originally caused 0 failures, because in both B test cases those two bits happened to be equal. Added beq +2048 (imm[11] = 1, sign = 0) so the two bits differ; the swap now fails 1 test.
+
+
+## Control Unit (rtl/common/control.sv)
+
+Output vector layout (22 bits, port order):
+`imm_sel(3)_alu_src_a(2)_alu_src_b(1)_alu_control(4)_mem_write(1)_result_src(2)_reg_write(1)_branch(1)_jal(1)_jalr(1)_halt(1)_illegal(1)_mem_unsigned(1)_mem_size(2)`
+
+Each test compares only the bits set in its mask. Illegal tests use MASK_ILLEGAL, which checks only Illegal and the state-changing signals.
+
+| Test | Encoding | Mask | Expected | Why |
+|---|---|---|---|---|
+| add x16, x23, x29 | 0x01DB8833 | MASK_R | 000_00_0_0000_0_00_1_0_0_0_0_0_0_00 | rs2 = x29 sets bit24: catches funct7 slicing bug |
+| sub x31, x18, x5 | 0x40590FB3 | MASK_R | 000_00_0_1000_0_00_1_0_0_0_0_0_0_00 | funct7 = 0100000 |
+| ILL R sub-funct7 with sll | 0x40D493B3 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | wrong funct7 value for sll |
+| addi x4, x30, 16 | 0x010F0213 | MASK_I_JALR_LUI_AUIPC | 000_00_1_0000_0_00_1_0_0_0_0_0_0_00 | addi with positive immediate |
+| addi x6, x13, -234 | 0xF1668313 | MASK_I_JALR_LUI_AUIPC | 000_00_1_0000_0_00_1_0_0_0_0_0_0_00 | addi with negative immediate |
+| srai x8, x18, 4 | 0x40495413 | MASK_I_JALR_LUI_AUIPC | 000_00_1_1101_0_00_1_0_0_0_0_0_0_00 | funct7 = 0100000 sets bit30: catches bit30 slicing bug |
+| ILL slli funct7=0100000 | 0x41D49393 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | wrong funct7 value for slli |
+| lw x18, 2040(x1) | 0x7F80A903 | MASK_LOAD | 000_00_1_0000_0_01_1_0_0_0_0_0_0_10 | testing load instruction |
+| lbu x20, -12(x2) | 0xFF414A03 | MASK_LOAD | 000_00_1_0000_0_01_1_0_0_0_0_0_1_00 | load unsigned with negative offset |
+| ILL load funct3=011 | 0x7F80B903 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid load funct3 |
+| sw x6, 8(x2) | 0x00612423 | MASK_STORE | 001_00_1_0000_1_00_0_0_0_0_0_0_0_10 | testing store instruction |
+| ILL store funct3=011 | 0x00613423 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid store funct3 |
+| beq x3, x9, 1004 | 0x3E918663 | MASK_BRANCH | 010_00_0_0000_0_00_0_1_0_0_0_0_0_00 | testing branch instruction |
+| ILL branch funct3=010 | 0x0091A463 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid branch funct3 |
+| jal x4, 1208 | 0x4B80026F | MASK_JAL | 100_00_0_0000_0_10_1_0_1_0_0_0_0_00 | testing jump instruction |
+| jalr x5, 426(x9) | 0x1AA482E7 | MASK_I_JALR_LUI_AUIPC | 000_00_1_0000_0_10_1_0_0_1_0_0_0_00 | testing jump and link register instruction |
+| ILL jalr funct3=001 | 0x1AA492E7 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid jalr funct3 |
+| lui x29, 227 | 0x000E3EB7 | MASK_I_JALR_LUI_AUIPC | 011_10_1_0000_0_00_1_0_0_0_0_0_0_00 | testing load upper immediate instruction |
+| auipc x30, 28 | 0x0001CF17 | MASK_I_JALR_LUI_AUIPC | 011_01_1_0000_0_00_1_0_0_0_0_0_0_00 | testing add upper immediate to PC instruction |
+| fence | 0x0FF0000F | MASK_FENCE_EC_EB | 000_00_0_0000_0_00_0_0_0_0_0_0_0_00 | testing fence instruction |
+| ILL fence funct3=001 | 0x0FF0100F | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid fence instruction |
+| ecall | 0x00000073 | MASK_FENCE_EC_EB | 000_00_0_0000_0_00_0_0_0_0_1_0_0_00 | testing ecall instruction |
+| ILL system funct12=2 | 0x00200073 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid funct12 value for ecall |
+| ebreak | 0x00100073 | MASK_FENCE_EC_EB | 000_00_0_0000_0_00_0_0_0_0_1_0_0_00 | testing ebreak instruction |
+| ILL unknown opcode 0000000 | 0x76543200 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | testing invalid instruction |
