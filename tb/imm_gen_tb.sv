@@ -10,7 +10,7 @@ module imm_gen_tb;
     int errors = 0;
 
     imm_gen dut (
-        .instr  (instr[31:7]),   // use .instr(instr) if you kept a 32-bit port
+        .instr  (instr[31:7]),
         .imm_sel(imm_sel),
         .imm    (imm)
     );
