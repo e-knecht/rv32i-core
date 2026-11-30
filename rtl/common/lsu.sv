@@ -1,4 +1,4 @@
-module load_store_unit (
+module lsu (
     input logic [1:0]   byte_addr,      // byte offset for word block
     input logic         mem_write,
     input logic         mem_unsigned,   // 0 needs sign extension, 1 gets extended by 0s

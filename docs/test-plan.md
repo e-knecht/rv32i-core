@@ -126,3 +126,42 @@ Each test compares only the bits set in its mask. Illegal tests use MASK_ILLEGAL
 | ILL system funct12=2 | 0x00200073 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | invalid funct12 value for ecall |
 | ebreak | 0x00100073 | MASK_FENCE_EC_EB | 000_00_0_0000_0_00_0_0_0_0_1_0_0_00 | testing ebreak instruction |
 | ILL unknown opcode 0000000 | 0x76543200 | MASK_ILLEGAL | 000_00_0_0000_0_00_0_0_0_0_0_1_0_00 | testing invalid instruction |
+
+
+## Data Memory and Load-Store Unit (rtl/common/dmem.sv, rtl/common/lsu.sv)
+
+| Step | Operation | Address | Store data / size | Expected (byte_en, read result, misaligned) | Why |
+|---|---|---|---|---|---|
+| 1a | sw | 0x00 | 0x11223344 / 10 | 1111 / -- / 0 | storing word on valid memory address |
+| 1b | sw | 0x04 | 0x11223344 / 10 | 1111 / -- / 0 | storing word on valid memory address |
+| 1c | sw | 0x08 | 0x80FF7F01 / 10 | 1111 / -- / 0 | storing word on valid memory address |
+| 1d | lw | 0x00 | -- / 10 | 0000 / 0x11223344 / 0 | loading word from valid memory address |
+| 2a | sb | 0x00 | 0x10 / 00 | 0001 / -- / 0 | storing byte at offest 0 for address 0x00 |
+| 2b | lw | 0x00 | -- / 10 | 0000 / 0x11223310 / 0 | loading word to check for exactly one lane changed per store |
+| 2c | sb | 0x01 | 0x20 / 00 | 0010 / -- / 0 | storing byte at offest 1 for address 0x00 |
+| 2d | lw | 0x00 | -- / 10 | 0000 / 0x11222010 / 0 | loading word to check for exactly one lane changed per store |
+| 2e | sb | 0x02 | 0x30 / 00 | 0100 / -- / 0 | storing byte at offest 2 for address 0x00 |
+| 2f | lw | 0x00 | -- / 10 | 0000 / 0x11302010 / 0 | loading word to check for exactly one lane changed per store |
+| 2g | sb | 0x03 | 0x40 / 00 | 1000 / -- / 0 | storing byte at offest 3 for address 0x00 |
+| 2h | lw | 0x00 | -- / 10 | 0000 / 0x40302010 / 0 | loading word to check for exactly one lane changed per store |
+| 3a | sh | 0x04 | 0x1234 / 01 | 0011 / -- / 0 | storing half-word at offset 0 |
+| 3b | lw | 0x04 | -- / 10 | 0000 / 0x11221234 / 0 | loading word to check for exactly 2 lanes changed |
+| 3c | sh | 0x06 | 0x5678 / 01 | 1100 / -- / 0 | storing half-word at offset 2 |
+| 3d | lw | 0x04 | -- / 10 | 0000 / 0x56781234 / 0 | loading word to check for exactly 2 lanes changed |
+| 4a | lb | 0x0A | -- / 00 | 0000 / 0xFFFFFFFF / 0 | checking sign extension with top bit set (signed)|
+| 4b | lbu | 0x0A | -- / 00 | 0000 / 0x000000FF / 0 | checking sign extension with top bit set (unsigned)|
+| 4c | lb | 0x08 | -- / 00 | 0000 / 0x00000001 / 0 | checking sign extension with top bit not set (signed)|
+| 4d | lbu | 0x08 | -- / 00 | 0000 / 0x00000001 / 0 | checking sign extension with top bit not set (unsigned)|
+| 4e | lh | 0x08 | -- / 01 | 0000 / 0x00007F01 / 0 | checking sign extension with top bit not set on half word (signed)|
+| 4f | lhu | 0x08 | -- / 01 | 0000 / 0x00007F01 / 0 | checking sign extension with top bit not set on half word (unsigned)|
+| 4g | lh | 0x0A | -- / 01 | 0000 / 0xFFFF80FF / 0 | checking sign extension with top bit set on half word (signed)|
+| 4h | lhu | 0x0A | -- / 01 | 0000 / 0x000080FF / 0 | checking sign extension with top bit set on half word (unsigned)|
+| 4i | lw | 0x08 | -- / 10 | 0000 / 0x80FF7F01 / 0 | checking that byte_en = 0000 during load |
+| 5a | sw | 0x02 | 0x87654321 / 10 | 0000 / -- / 1 | checking misaligned check on store word |
+| 5b | lw | 0x00 | -- / 10 | 0000 / 0x40302010 / 0 | checking that misaligned doesn't write |
+| 5c | lw | 0x02 | -- / 10 | 0000 / -- / 1 | checking misaligned check on load word |
+| 5d | sh | 0x01 | 0x22446688 / 01 | 0000 / -- / 1 | checking misaligned check on store half word |
+| 5e | lw | 0x00 | -- / 10 | 0000 / 0x40302010 / 0 | checking that misaligned doesn't write |
+| 5f | lh | 0x01 | -- / 01 | 0000 / -- / 1 | checking misaligned check on load half word |
+| 5g | lw | 0x01 | -- / 10 | 0000 / -- / 1 | checking misaligned check on load word |
+| 5h | lh | 0x03 | -- / 01 | 0000 / -- / 1 | checking misaligned check on load half word |
