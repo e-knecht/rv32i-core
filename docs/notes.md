@@ -18,6 +18,7 @@
 - M5 — Next-PC logic with testbench: complete. See [next_pc.sv](../rtl/common/next_pc.sv) and [next_pc_tb.sv](../tb/next_pc_tb.sv)
 - M5 — Instruction memory: complete. See [imem.sv](../rtl/common/imem.sv)
 - M5 — Single-cycle core running a self-checking program: complete. See [core_single.sv](../rtl/single/core_single.sv), [core_single_tb.sv](../tb/core_single_tb.sv), and [smoke.S](../sw/smoke.S)
+- M6 - 40/40 official RISC-V compliance tests pass.
 
 ## Key Design Decisions
 - FENCE = NOP; ECALL/EBREAK halt the simulation; unknown opcodes raise Illegal and stop with an error

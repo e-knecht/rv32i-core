@@ -7,9 +7,10 @@ RV_PREFIX = riscv64-unknown-elf-
 RV_FLAGS  = -march=rv32i -mabi=ilp32 -nostdlib -Ttext=0
 
 # Usage: make test-<module>   e.g.  make test-branch_cmp
-test-%:
+build-%:
 	mkdir -p build/$*
 	$(VERILATOR) $(VFLAGS) --top-module $*_tb -Mdir build/$* $(RTL_PKGS) $(RTL_COMMON) $(RTL_SINGLE) tb/$*_tb.sv
+test-%:
 	./build/$*/V$*_tb
 # Usage: make lint-<module>   e.g.  make lint-branch_cmp
 lint-%:

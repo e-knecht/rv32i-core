@@ -29,6 +29,10 @@ Developed and tested on Ubuntu 24.04 under WSL
 2. Build its hex image: `make sw/<name>.hex`
 3. Run the core: `make test-core_single` (currently runs `sw/smoke.hex`)
 
+**Run compliance tests on the core:**
+1. Run 'chmod +x scripts/run_compliance.sh' to make the script an executable
+2. Run './scripts/run_compliance.sh' to run the script
+
 ## Design
 
 Each instruction completes in a single clock cycle. The PC addresses the instruction memory, the control unit decodes the instruction into the datapath's control signals, and the register file, immediate generator, and ALU compute the result combinationally. Loads and stores go through the load/store unit to a separate data memory. On the rising clock edge, the register file, data memory, and PC all update together.
