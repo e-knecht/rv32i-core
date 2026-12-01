@@ -13,6 +13,8 @@ Single cycle core along with all necessary modules: Branch Comparator, ALU, Imme
 - `tb/` — self-checking testbenches for each module and single-cycle core
 - `sw/` — assembly and hex code files
 - `docs/` — datapath notes, instruction set notes, thought process and test planning
+- `third_party` - Official RISC-V tests
+- `scripts` - script to run the official compliance tests
 - `Makefile` — can run testbenches, run lint on modules and convert .S files to .hex files
 
 ## Building and Running
@@ -50,4 +52,4 @@ Each instruction completes in a single clock cycle. The PC addresses the instruc
 
 ## Verification
 
-Each module was tested using its own self-checking testbench (except for data memory and lsu who had a shared testbench). Each test case was made to either check basic functionality or check an edge case. After a passing test, fault injection was performed, and failing tests were predicted. On tests that had don't-cares, a mask was used so test-bench only checked for values that mattered to that specific instruction. A self-checking program was used to check the final single-cycle core.
+Each module was tested using its own self-checking testbench (except for data memory and lsu who had a shared testbench). Each test case was made to either check basic functionality or check an edge case. After a passing test, fault injection was performed, and failing tests were predicted. On tests that had don't-cares, a mask was used so test-bench only checked for values that mattered to that specific instruction. A self-checking program and the RISC-V official compliance tests were used to check the final single-cycle core.

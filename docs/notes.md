@@ -34,3 +34,4 @@
 - LSU uses ResultSrc to check for a load so that it only raises misaligned access on loads that need it
 
 ## Measured Results
+- 40/40 official RISC-V compliance tests passed
