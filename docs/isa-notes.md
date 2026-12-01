@@ -103,19 +103,3 @@ Note: jalr is written like a load, but rs1 + imm is where to jump, not a memory 
 # Question 5
 `What does jalr do to bit 0 of the target address?`
 `jalr (jump and link register) is the I-type cousin of jal. Instead of jumping to PC + offset, it jumps to some address computed from a register. jalr is used for any jump to an address stored in a register, but is commonly used to return from a function. jalr x0, 0(x1) jumps back to the return address jal saved in x1 before its jump. For jalr, the target address is obtained by adding the sign-extended 12-bit I-immediate to the register rs1, then setting the least-significant bit of the result to 0. Then, the next instruction after the jump (PC + 4) is written into register rd. The reason for bit 0 being set to 0 is because it simplifies the hardware, and it lets software store extra information in th low bit of the function pointers, since the hardware will ignore that bit anyways.`
-
-## Design Decisions
-
-`ALU decoder Milestone 4, use funct3 plus instruction bit 30 to pick ALU operation for srl/sra and add/sub`
-`This is not the case for addi because it is an I-type instruction because it pulls in an immediate and uses the full 12 bits`
-`subi doesn't exist because in an I-type instruction, bit 30, which would be part of funct7 in R-type instructions, is part of the data in the immediate. Instead you use negative immediates for subtraction`
-
-`FENCE / ECALL / EBREAK`
-`Intructions is RV32I, but they're about the system around the processor rather than computation.`
-`FENCE guarantees memory operations happen in a certain order as seen by other cores or deivces. It matters in multi-core systems, or when caches or buffers can reorder memory accesses. Not super applicable in my single core with simple memory that completes each memory access in order` 
-#### I WILL LEAVE IT FOR LATER IF I WANT TO INCREASE SCALE OF PROJECT
-`ECALL (environment call) is how a program asks the operating system for something, like a system call. EBREAK hands control to a debugger. Both are supposed to trap: stop the current program and jump to a handler. A real trap needs special registers to record where and why it happened. Those are defined in the privileged spec, not in RV32I`
-`Can treat as a NOP: do nothing and PC + 4`
-`Halt the simulation: the core stops and the testbench sees it and ends the run. Very common in hobby and course cores`
-`Implement real traps: add CSRs and trap handling. That's the bigger job and outside the scope of my project AS OF NOW`
-#### TREAT ECALL AND EBREAK AS HALT FOR MY TESTING

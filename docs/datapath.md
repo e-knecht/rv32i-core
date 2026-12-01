@@ -50,6 +50,8 @@ RegWrite and ResultSrc are separate jobs: RegWrite decides *whether* the registe
 
 *Note: lb/lbu/lh/lhu need extra logic after the memory (byte/halfword selection and sign/zero extension). Deferred to Milestone 5.*
 
+*Note: subi doesn't exist because in an I-type instruction, bit 30, which would be part of funct7 in R-type instructions, is part of the data in the immediate. Instead you use negative immediates for subtraction*
+
 
 ## Adding: sw x6, 8(x2)
 
@@ -156,6 +158,9 @@ A new mux in front of ALU input A selects rs1, PC, or 0 (select line: ALUSrcA). 
 **Control for lui:** ImmSel = U, ALUSrcA = 0, ALUSrc = 1, ALUControl = add, MemWrite = 0, ResultSrc = 00, RegWrite = 1, Branch = 0, Jal = 0, Jalr = 0.
 **Control for auipc:** ImmSel = U, ALUSrcA = PC, ALUSrc = 1, ALUControl = add, MemWrite = 0, ResultSrc = 00, RegWrite = 1, Branch = 0, Jal = 0, Jalr = 0.
 
+**Notes for FENCE/ECALL/EBREAK** 
+FENCE guarantees memory operations happen in a certain order as seen by other cores or deivces. It matters in multi-core systems, or when caches or buffers can reorder memory accesses. Not super applicable in my single core with simple memory that completes each memory access in order.
+ECALL (environment call) is how a program asks the operating system for something, like a system call. EBREAK hands control to a debugger. Both are supposed to trap: stop the current program and jump to a handler. A real trap needs special registers to record where and why it happened. Those are defined in the privileged spec, not in RV32I
 
 ## Control Signal Encodings
 
@@ -242,3 +247,5 @@ A new mux in front of ALU input A selects rs1, PC, or 0 (select line: ALUSrcA). 
 *Why:* x0 is an architectural register (the ISA promises it always reads 0), not necessarily a physical one. A read-side check keeps that promise with two small comparators, instead of 32 flip-flops plus startup/reset logic to guarantee they hold 0. It also stays correct even if storage starts with random values, which matters in a real chip (ASIC), where registers power up undefined.
 
 *Tradeoff vs. blocking writes to x0:* write-blocking needs only one comparator but requires x0's storage to be initialized to 0 at startup.
+
+*For Later* Implement real traps: add CSRs and trap handling. That's the bigger job and outside the scope of my project AS OF NOW
