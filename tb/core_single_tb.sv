@@ -39,11 +39,11 @@ module core_single_tb;
         //       is 1, or cycles reaches MAX_CYCLES. Count cycles as you go.
         //       Check the stop signals a moment AFTER each edge.
         for(int i = 1; i <= MAX_CYCLES; ++i) begin
-            tick();
             cycles++;
             if(halt == 1'b1 || illegal == 1'b1 || misaligned == 1'b1) begin
                 break;
             end
+            tick();
         end
 
         // ---- Result ----
