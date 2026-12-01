@@ -13,10 +13,7 @@ module imem #(
         for(int i = 0; i < SIZE_BYTES / 4; ++i) begin
             mem[i] = '0;
         end
-        if(PROGRAM == "") begin
-            $fatal(1, "imem: no PROGRAM given");
-        end
-        else begin
+        if(PROGRAM != "") begin
             $readmemh(PROGRAM, mem);
         end
       end

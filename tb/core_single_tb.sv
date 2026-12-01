@@ -10,9 +10,11 @@ module core_single_tb;
 
     int cycles = 0;
 
+    string filename;
+
     // TODO: instantiate core_single as "dut", setting its PROGRAM parameter
     //       to your hex file, and connect all five ports
-    core_single #(.PROGRAM("sw/smoke.hex")) dut(
+    core_single dut(
         .clk (clk),
         .reset (reset),
         .halt (halt),
@@ -31,6 +33,12 @@ module core_single_tb;
         //       (Remember the "change inputs a moment after the edge" pattern from tick().)
         reset = 1'b1;
         tick();
+        if($value$plusargs("PROGRAM=%s", filename)) begin
+            $readmemh(filename, dut.u_imem.mem);
+        end
+        else begin
+            $fatal(1, "No program given. Run : ./build/core_single/Vcore_single_tb +PROGRAM=sw/<filename>.hex");
+        end
         tick();
         reset = 1'b0;
 
