@@ -11,6 +11,7 @@ module core_single_tb;
     int cycles = 0;
 
     string filename;
+    string dataname;
 
     // TODO: instantiate core_single as "dut", setting its PROGRAM parameter
     //       to your hex file, and connect all five ports
@@ -38,6 +39,9 @@ module core_single_tb;
         end
         else begin
             $fatal(1, "No program given. Run : ./build/core_single/Vcore_single_tb +PROGRAM=sw/<filename>.hex");
+        end
+        if($value$plusargs("DATA=%s", dataname)) begin
+            $readmemh(dataname, dut.u_dmem.mem);
         end
         tick();
         reset = 1'b0;

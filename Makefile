@@ -23,4 +23,9 @@ sw/%.hex: sw/%.S
 	$(RV_PREFIX)objcopy -O binary sw/$*.elf sw/$*.bin
 	od -An -tx4 -v -w4 sw/$*.bin | tr -d ' ' > $@
 
+build/tests/%.hex: third_party/riscv-tests/isa/rv32ui/%.S
+	$(RV_PREFIX)gcc $(RV_FLAGS) -o build/tests/$*.elf $<
+	$(RV_PREFIX)objcopy -O binary build/tests/$*.elf build/tests/$*.bin
+	od -An -tx4 -v -w4 build/tests/$*.bin | tr -d ' ' > $@
+
 .PHONY: clean
