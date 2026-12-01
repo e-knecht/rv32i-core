@@ -165,3 +165,28 @@ Each test compares only the bits set in its mask. Illegal tests use MASK_ILLEGAL
 | 5f | lh | 0x01 | -- / 01 | 0000 / -- / 1 | checking misaligned check on load half word |
 | 5g | lw | 0x01 | -- / 10 | 0000 / -- / 1 | checking misaligned check on load word |
 | 5h | lh | 0x03 | -- / 01 | 0000 / -- / 1 | checking misaligned check on load half word |
+
+
+## Next PC (rtl/common/next_pc.sv)
+
+| Step | reset | branch | taken | jal | jalr | imm | alu_result | Expected PC after edge | Expected pc_4 |
+|--|--|--|--|--|--|--|--|--|--|
+| 1a | 0 | 0 | 0 | 0 | 1 | 0x20 | 0x20 | 0x40 | 0x44 |
+| 1b | 1 | 1 | 0 | 0 | 0 | x | x | 0x0 | 0x4 |
+| 1c | 0 | 0 | 0 | 0 | 0 | x | x | 0x4 | 0x8 |
+| 1d | 1 | 1 | 0 | 0 | 0 | x | x | 0x0 | 0x4 |
+| 2a | 0 | 1 | 1 | 0 | 0 | 0x40 | x40 | 0x40 | 0x44 |
+| 2b | 0 | 1 | 0 | 0 | 0 | 0x10 | 0x10 | 0x44 | 0x48 |
+| 2c | 1 | 0 | 0 | 0 | x | x | x | 0x0 | 0x4 |
+| 3a | 0 | 0 | 0 | 1 | 0 | 0x8 | 0x8 | 0x8 | 0xC |
+| 3b | 1 | 0 | 0 | 0 | x | x | x | 0x0 | 0x4 |
+| 3c | 0 | 0 | 0 | 0 | 1 | 0x40 | 0x40 | 0x80 | 0x84 |
+| 3d | 1 | 0 | 0 | 0 | 0 | x | x | 0x0 | 0x4 |
+| 4a | 0 | 0 | 1 | 0 | 0 | x | x | 0x4 | 0x8 |
+| 4b | 0 | 0 | 0 | 0 | 0 | x | x | 0x8 | 0xC |
+| 4c | 0 | 1 | 1 | 0 | 0 | 0xFFFFFFF8 | 0x0 | 0x0 | 0x4 |
+| 4d | 1 | 0 | 0 | 0 | 0 | x | x | 0x0 | 0x4 | 
+| 4e | 1 | 0 | 0 | 0 | 0 | x | x | 0x0 | 0x4 |
+
+**4d/4e**
+- hold reset for multiple cycles

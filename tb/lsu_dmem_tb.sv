@@ -73,7 +73,7 @@ module lsu_dmem_tb;
         mem_write = 1'b0;
         result_src = 2'b01;
         data_addr = in_data_addr;
-        reg_data = 32'b00;
+        reg_data = '0;
         mem_size = in_mem_size;
         mem_unsigned = in_mem_unsigned;
         #1;

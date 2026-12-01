@@ -22,7 +22,13 @@
 - 6 of 16 ALUControl codes are unused. Output 0 when chosen.
 - In single cycle, reads are immediate (combinational) and writes happen at clock edges. This changes in a pipeline. (nop?)
 - x0 does a read check, not write check. Allows for less complexity (no startup set value) and no physical x0 register, just a comparator
+- Created a separate LSU module to be middle-man between read/write and data memory. This allows me to do the byte handling in a separate module that can sit in front of a real block RAM unchanged.
 - LSU uses ResultSrc to check for a load so that it only raises misaligned access on loads
 
 ## Measured Results
 (fill in at Milestones 6, 7, 13, 14)
+
+## Create runable code
+- riscv64-unknown-elf-as -march=rv32i -mabi=ilp32 <filename>.S -o <filename>.o
+- riscv64-unknown-elf-objdump -d -M no-aliases,numeric <filename>.o
+- copy hex values of instructions to .hex file

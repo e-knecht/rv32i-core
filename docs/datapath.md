@@ -124,6 +124,9 @@ In the single-cycle core, the next PC is chosen in the same cycle the branch or 
 
 This is why the dedicated branch comparator (Option B) matters: since the branch decision isn't tied to the ALU in the execute stage, the comparator could be moved earlier (into decode). The earlier the decision, the fewer wrong instructions get fetched and flushed. jal is similar: its target (PC + imm) doesn't depend on any register, so it can be known as soon as the instruction is decoded.
 
+**Data Memory Design**
+Block RAM on FPGA's usually only support clocked reads which a single cycle core can't use. Instead, a combinational read memory gets built from regular logic instead.
+
 
 ## Adding: lui and auipc
 
